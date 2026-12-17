@@ -690,3 +690,15 @@ struct AnthropicProvider: LLMProvider {
     /// (not "required" as OpenAI does), and a `name` field on the `"tool"`
     /// case to pin a specific tool.
 }
+
+public extension ModelProvider {
+    /// Whether a thinking request to this provider carries `thinking.block_binding: drop_block`, so the
+    /// API drops a replayed thinking block whose prefix changed instead of rejecting the request.
+    ///
+    /// Callers that edit earlier messages (and so invalidate later thinking blocks) must remove
+    /// those blocks themselves when this is false: any other endpoint answers an invalidated block
+    /// with a 400. Same decision `AnthropicProvider` makes when it builds the request.
+    var dropsInvalidatedThinkingBlocks: Bool {
+        apiType == .anthropic && AnthropicProvider.sendsThinkingBlockBinding(to: endpoint)
+    }
+}

@@ -63,4 +63,18 @@ struct ThinkingBlockBindingTests {
         #expect(body["thinking"] == nil)
         #expect(AnthropicProvider.betaHeader(forBody: body, endpoint: try #require(URL(string: endpoint))) == nil)
     }
+
+    @Test("dropsInvalidatedThinkingBlocks is true only for the anthropic API type at Anthropic's own host",
+          arguments: [
+              (ProviderAPIType.anthropic, "https://api.anthropic.com/v1", true),
+              (.anthropic, "https://API.Anthropic.com", true),
+              (.anthropic, "https://proxy.example.com/anthropic", false),
+              (.anthropic, "http://localhost:8080", false),
+              (.openAICompatible, "https://api.anthropic.com/v1", false),
+              (.openRouter, "https://openrouter.ai/api/v1", false),
+          ])
+    func dropsInvalidatedThinkingBlocks(apiType: ProviderAPIType, endpoint: String, drops: Bool) throws {
+        let provider = ModelProvider(id: "p", name: "p", apiType: apiType, endpoint: try #require(URL(string: endpoint)))
+        #expect(provider.dropsInvalidatedThinkingBlocks == drops)
+    }
 }
